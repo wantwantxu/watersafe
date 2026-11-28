@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>企业级综合管理系统 - 现代硬朗版</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0052d9;
+            --primary-hover: #0045b8;
+            --border: #eaedf1;
+            --bg-layout: #f4f5f7;
+            --bg-card: #ffffff;
+            --text-main: #1d2129;
+            --text-secondary: #4e5969;
+            --text-placeholder: #86909c;
+            --danger: #f53f3f;
+        }
+
+        /* 强制去除圆角，采用绝对扁平风格 */
+        * { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0 !important; }
+        
+        /* 现代极简滚动条 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #c9cdd4; }
+        ::-webkit-scrollbar-track { background: transparent; }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            height: 100vh; display: flex; flex-direction: column; overflow: hidden; color: var(--text-main);
+            background: var(--bg-layout);
+        }
+
+        /* ==================== 顶部导航 ==================== */
+        .header {
+            width: 100%; height: 52px; background: var(--primary); color: #fff;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; flex-shrink: 0;
+        }
+        .logo { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; letter-spacing: 1px; padding-left: 20px; }
+        .header-actions { display: flex; align-items: stretch; height: 100%; font-size: 14px; }
+        .action-item {
+            display: flex; align-items: center; gap: 8px; padding: 0 16px; cursor: pointer;
+            transition: background 0.2s; color: rgba(255,255,255,0.9);
+        }
+        .action-item:hover { background: var(--primary-hover); color: #fff; }
+        .user-profile img { width: 26px; height: 26px; background: transparent; }
+
+        /* ==================== 主体布局与侧边栏 ==================== */
+        .main-wrapper { flex: 1; display: flex; overflow: hidden; }
+        .sidebar {
+            width: 220px; background: #fff; border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; overflow-y: auto;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.02); z-index: 10;
+        }
+        .menu-item { padding: 14px 20px; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
+        .menu-item:hover { background: var(--bg-layout); }
+        .menu-item.active { color: var(--primary); background: #e8f3ff; font-weight: 600; }
+        .submenu { background: #fff; display: none; }
+        .submenu.show { display: block; }
+        .submenu a { display: block; padding: 12px 20px 12px 48px; font-size: 13px; color: var(--text-secondary); text-decoration: none; transition: 0.2s; position: relative; }
+        .submenu a:hover { color: var(--primary); background: #fafbfc; }
+        .submenu a.active { color: var(--primary); background: #f0f6ff; }
+        .submenu a.active::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--primary); }
+
+        /* ==================== 内容区容器 ==================== */
+        .content-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .breadcrumb { padding: 16px 24px; font-size: 13px; color: var(--text-secondary); }
+        .breadcrumb span { color: var(--text-placeholder); margin: 0 8px; }
+        .breadcrumb b { color: var(--text-main); font-weight: 600; }
+        .content-body { flex: 1; padding: 0 24px 24px 24px; display: flex; flex-direction: column; overflow: hidden; gap: 16px; }
+
+        /* ==================== 搜索面板与卡片 ==================== */
+        .search-panel { background: #fff; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+        .search-item { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+        .search-item label { color: var(--text-secondary); white-space: nowrap; }
+        .data-card { flex: 1; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+        .toolbar { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; }
+
+        /* ==================== 表格区域 ==================== */
+        .table-box { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .table-thead { flex-shrink: 0; background: #fafbfc; border-bottom: 2px solid var(--border); }
+        .table-tbody { flex: 1; overflow-y: auto; background: #fff; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th, td { padding: 14px 24px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border); }
+        th { font-weight: 600; color: var(--text-secondary); }
+        tr:hover td { background: #fafbfc; }
+        .pagination { height: 56px; border-top: 1px solid var(--border); padding: 0 24px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        /* ==================== 按钮与输入框（通用） ==================== */
+        .btn {
+            height: 34px; padding: 0 16px; font-size: 13px; cursor: pointer; border: 1px solid var(--border);
+            background: #fff; color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            transition: all 0.2s; font-weight: 500;
+        }
+        .btn:hover { border-color: #c9cdd4; color: var(--primary); }
+        .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+        .btn-outline { color: var(--primary); border-color: var(--primary); }
+        .btn-outline:hover { background: #f0f6ff; }
+        
+        .input-text { 
+            height: 34px; border: 1px solid transparent; background: var(--bg-layout); 
+            padding: 0 12px; outline: none; width: 200px; font-size: 13px; color: var(--text-main);
+            transition: all 0.2s;
+        }
+        .input-text:focus { border-color: var(--primary); background: #fff; }
+        .status-tag { padding: 4px 10px; font-size: 12px; display: inline-block; font-weight: 500; background: #f0f6ff; color: var(--primary); }
+
+        /* ==================== 弹出层专属样式 ==================== */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(29, 33, 41, 0.6); /* 深色半透明遮罩 */
+            backdrop-filter: blur(2px); /* 轻微毛玻璃质感 */
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000;
+            opacity: 0; visibility: hidden; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+        
+        .modal-box {
+            background: #fff; width: 720px; max-height: 90vh; display: flex; flex-direction: column;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15); /* 较深的阴影强化悬浮感 */
+            transform: translateY(20px); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal-overlay.show .modal-box { transform: translateY(0); }
+
+        .modal-header {
+            padding: 16px 24px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; background: #fafbfc;
+        }
+        .modal-title { font-size: 16px; font-weight: 600; color: var(--text-main); }
+        .modal-close {
+            background: transparent; border: none; cursor: pointer; color: var(--text-placeholder);
+            font-size: 18px; padding: 4px; transition: color 0.2s;
+        }
+        .modal-close:hover { color: var(--danger); }
+
+        .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+        .modal-footer {
+            padding: 16px 24px; border-top: 1px solid var(--border);
+            display: flex; justify-content: flex-end; gap: 12px; background: #fafbfc;
+        }
+
+        /* 现代栅格化表单 */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group.full { grid-column: span 2; }
+        .form-label { font-size: 13px; font-weight: 600; color: var(--text-main); }
+        .form-label .req { color: var(--danger); margin-right: 4px; }
+        
+        .input-full { width: 100%; }
+        textarea.input-text { height: auto; padding: 12px; resize: vertical; line-height: 1.5; }
+
+        /* 拖拽上传区域 */
+        .upload-area {
+            border: 1px dashed #c9cdd4; background: var(--bg-layout); padding: 32px 20px;
+            text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .upload-area:hover { border-color: var(--primary); background: #f0f6ff; }
+        .upload-area i { font-size: 32px; color: var(--primary); margin-bottom: 4px; opacity: 0.8; }
+        .upload-area .title { font-size: 14px; color: var(--text-main); font-weight: 500; }
+        .upload-area .desc { font-size: 12px; color: var(--text-placeholder); }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">
+            <i class="fa-solid fa-microchip"></i>
+            智慧水利站网综合管理系统
+        </div>
+        <div class="header-actions">
+            <div class="action-item"><i class="fa-regular fa-envelope"></i> 站内信 (3)</div>
+            <div class="action-item user-profile">
+                <img src="https://api.dicebear.com/7.x/identicon/svg?seed=admin" alt="avatar">
+                <span>系统管理员</span>
+                <i class="fa-solid fa-caret-down" style="font-size:12px; margin-left: 4px;"></i>
+            </div>
+            <div class="action-item" style="color: #ffcccc;"><i class="fa-solid fa-arrow-right-from-bracket"></i> 注销</div>
+        </div>
+    </header>
+
+    <div class="main-wrapper">
+        <aside class="sidebar" id="sideNav"></aside>
+        
+        <div class="content-container">
+            <nav class="breadcrumb">首页 <span>/</span> 站点变动管理 <span>/</span> <b>站点新增申报</b></nav>
+            
+            <div class="content-body">
+                <section class="search-panel">
+                    <div class="search-item">
+                        <label>站点名称</label><input type="text" class="input-text" placeholder="请输入关键词">
+                    </div>
+                    <div class="search-item">
+                        <label>申报类型</label>
+                        <select class="input-text">
+                            <option>全部类型</option>
+                            <option>新增站</option>
+                            <option>调整站</option>
+                        </select>
+                    </div>
+                    <div class="search-item">
+                        <label>日期范围</label><input type="date" class="input-text">
+                    </div>
+                    <div style="display:flex; gap:12px; margin-left: auto;">
+                        <button class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> 查询</button>
+                        <button class="btn"><i class="fa-solid fa-rotate-left"></i> 重置</button>
+                    </div>
+                </section>
+
+                <div class="data-card">
+                    <div class="toolbar">
+                        <button class="btn btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> 新建申报</button>
+                        <button class="btn btn-outline"><i class="fa-solid fa-file-export"></i> 导出报表</button>
+                        <button class="btn"><i class="fa-solid fa-trash-can"></i> 批量删除</button>
+                    </div>
+
+                    <div class="table-box">
+                        <div class="table-thead">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th width="60">#</th><th width="160">申报单号</th><th>所属站点名称</th>
+                                        <th width="120">申报人</th><th width="160">提交时间</th><th width="100">当前状态</th>
+                                        <th width="140">管理操作</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                        <div class="table-tbody">
+                            <table id="mainTable">
+                                </table>
+                        </div>
+                    </div>
+                    
+                    <footer class="pagination">
+                        <span style="margin-right:auto; font-size: 13px; color: var(--text-secondary);">共 256 条数据</span>
+                        <button class="btn">上一页</button>
+                        <button class="btn btn-primary">1</button>
+                        <button class="btn">2</button>
+                        <button class="btn">3</button>
+                        <span style="color: var(--text-placeholder); padding: 0 4px;">...</span>
+                        <button class="btn">26</button>
+                        <button class="btn">下一页</button>
+                    </footer>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="formModal">
+        <div class="modal-box">
+            <header class="modal-header">
+                <div class="modal-title">新建站点申报单</div>
+                <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </header>
+            
+            <div class="modal-body">
+                <form class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 拟建站点名称</label>
+                        <input type="text" class="input-text input-full" placeholder="请输入规范的站点名称">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 站点类型</label>
+                        <select class="input-text input-full">
+                            <option>雨量站</option>
+                            <option>水位站</option>
+                            <option>水质监测站</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 预估经度 (Lng)</label>
+                        <input type="text" class="input-text input-full" placeholder="例如: 116.397428">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 预估纬度 (Lat)</label>
+                        <input type="text" class="input-text input-full" placeholder="例如: 39.90923">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">计划开工日期</label>
+                        <input type="date" class="input-text input-full">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">资金来源</label>
+                        <select class="input-text input-full">
+                            <option>中央财政</option>
+                            <option>省级专项</option>
+                            <option>地方自筹</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label class="form-label"><span class="req">*</span> 建设必要性说明</label>
+                        <textarea class="input-text input-full" rows="3" placeholder="请简要阐述在此处设立监测站的业务背景与数据空白填补价值..."></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label class="form-label">附件资料上传 (勘察报告/红线图)</label>
+                        <div class="upload-area">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <div class="title">点击或将文件拖拽到这里上传</div>
+                            <div class="desc">支持 PDF, JPG, PNG 格式，单个文件不超过 50MB</div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <footer class="modal-footer">
+                <button class="btn" onclick="closeModal()">取消</button>
+                <button class="btn btn-outline"><i class="fa-solid fa-floppy-disk"></i> 保存草稿</button>
+                <button class="btn btn-primary" onclick="alert('提交成功！'); closeModal();"><i class="fa-solid fa-paper-plane"></i> 提交审批</button>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // --- 渲染侧边栏 ---
+        const menus = [
+            { title: "首页GIS地图服务", icon: "fa-map", children: ["GIS地图展示", "视频影像库展示", "监测数据展示"] },
+            { title: "基础信息管理", icon: "fa-database", children: ["站点信息管理", "设备管理", "主测管理"] },
+            { title: "站点变动管理", icon: "fa-shuffle", open: true, active: true, children: ["站点新增申报", "站点调整申报", "站点停报申报", "勘察审批管理"] },
+            { title: "评级管理", icon: "fa-star", children: ["规范化管理", "规则管理", "自动评级"] },
+            { title: "站网巡检管理", icon: "fa-route", children: ["巡检模板", "巡检任务", "历史记录"] }
+        ];
+
+        const sideNav = document.getElementById('sideNav');
+        menus.forEach(m => {
+            const group = document.createElement('div');
+            group.innerHTML = `
+                <div class="menu-item ${m.active?'active':''}">
+                    <span><i class="fa-solid ${m.icon}" style="width:20px; margin-right:8px; text-align:center;"></i>${m.title}</span>
+                    <i class="fa-solid fa-angle-down" style="font-size:12px; color: var(--text-placeholder)"></i>
+                </div>
+                <div class="submenu ${m.open?'show':''}">
+                    ${m.children.map(c => `<a href="#" class="${c==='站点新增申报'?'active':''}">${c}</a>`).join('')}
+                </div>
+            `;
+            sideNav.appendChild(group);
+        });
+
+        // --- 渲染表格数据 ---
+        const table = document.getElementById('mainTable');
+        for(let i=1; i<=20; i++) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td width="60">${i}</td>
+                <td width="160">BD-2026-${i.toString().padStart(3, '0')}</td>
+                <td>老光坞第 ${i} 监测站点项目建设</td>
+                <td width="120">张五常</td>
+                <td width="160">2026-05-14 09:00</td>
+                <td width="100"><span class="status-tag">待审批</span></td>
+                <td width="140" style="color:var(--primary); cursor:pointer; font-weight:500;">详情 · 编辑</td>
+            `;
+            table.appendChild(tr);
+        }
+
+        // --- 弹窗 Modal 控制逻辑 ---
+        const modal = document.getElementById('formModal');
+        
+        function openModal() {
+            modal.classList.add('show');
+        }
+        
+        function closeModal() {
+            modal.classList.remove('show');
+        }
+
+        // 点击遮罩层空白处关闭弹窗
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
